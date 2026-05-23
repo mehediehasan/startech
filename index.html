@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Star Tech — 20-Day Social Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+
+/* ── TOKENS ───────────────────────────────────────── */
+[data-theme="dark"] {
+  --bg:         #0C0C0F;
+  --surface:    #131318;
+  --card:       #18181F;
+  --card-hover: #1E1E28;
+  --border:     rgba(255,255,255,0.07);
+  --border-md:  rgba(255,255,255,0.12);
+  --text:       #F0F0F5;
+  --text-2:     #9999AA;
+  --text-3:     #55556A;
+  --accent:     #E8001D;
+  --accent-dim: rgba(232,0,29,0.12);
+  --glass:      rgba(255,255,255,0.03);
+  --shadow:     0 8px 40px rgba(0,0,0,0.5);
+  --toggle-bg:  #222230;
+}
+[data-theme="light"] {
+  --bg:         #F2F2F7;
+  --surface:    #E8E8F0;
+  --card:       #FFFFFF;
+  --card-hover: #F8F8FF;
+  --border:     rgba(0,0,0,0.07);
+  --border-md:  rgba(0,0,0,0.12);
+  --text:       #0C0C0F;
+  --text-2:     #55556A;
+  --text-3:     #9999AA;
+  --accent:     #E8001D;
+  --accent-dim: rgba(232,0,29,0.08);
+  --glass:      rgba(0,0,0,0.02);
+  --shadow:     0 8px 40px rgba(0,0,0,0.08);
+  --toggle-bg:  #DDDDE8;
+}
+
+/* ── CATEGORY COLORS ──────────────────────────────── */
+:root {
+  --c-edu:   #3B82F6;
+  --c-proof: #F59E0B;
+  --c-call:  #E8001D;
+  --c-eng:   #10B981;
+  --c-off:   #8B5CF6;
+}
+
+/* ── BASE ─────────────────────────────────────────── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Cabinet Grotesk', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background .35s, color .35s;
+  overflow-x: hidden;
+}
+
+/* ── ANIMATED BG MESH ─────────────────────────────── */
+.bg-mesh {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.bg-mesh span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: .35;
+  animation: float 18s ease-in-out infinite;
+}
+[data-theme="dark"] .bg-mesh span { opacity: .18; }
+.bg-mesh span:nth-child(1) {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(232,0,29,.6), transparent 70%);
+  top: -200px; right: -150px;
+  animation-delay: 0s;
+}
+.bg-mesh span:nth-child(2) {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(59,130,246,.5), transparent 70%);
+  bottom: 200px; left: -150px;
+  animation-delay: -6s;
+}
+.bg-mesh span:nth-child(3) {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(139,92,246,.4), transparent 70%);
+  bottom: -100px; right: 200px;
+  animation-delay: -12s;
+}
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%       { transform: translate(30px, -40px) scale(1.05); }
+  66%       { transform: translate(-20px, 20px) scale(.95); }
+}
+
+/* ── LAYOUT ───────────────────────────────────────── */
+.wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 32px 80px;
+}
+
+/* ── TOPBAR ───────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 0 0;
+  margin-bottom: 48px;
+}
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-dot {
+  width: 10px; height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { box-shadow: 0 0 8px var(--accent); transform: scale(1); }
+  50%      { box-shadow: 0 0 20px var(--accent); transform: scale(1.2); }
+}
+.brand-name {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.brand-name em { color: var(--accent); font-style: normal; }
+.brand-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+/* TOGGLE */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.toggle-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-3);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.toggle-track {
+  width: 48px; height: 26px;
+  background: var(--toggle-bg);
+  border-radius: 13px;
+  border: 1px solid var(--border-md);
+  position: relative;
+  transition: background .3s;
+}
+.toggle-thumb {
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1), background .3s;
+  box-shadow: 0 2px 8px rgba(232,0,29,.4);
+}
+[data-theme="light"] .toggle-thumb { transform: translateX(22px); }
+.toggle-icon { font-size: 14px; }
+
+/* ── HERO ─────────────────────────────────────────── */
+.hero {
+  text-align: center;
+  padding: 60px 0 72px;
+  position: relative;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid rgba(232,0,29,.2);
+  border-radius: 100px;
+  padding: 6px 16px;
+  margin-bottom: 28px;
+}
+.hero-eyebrow::before { content: '●'; font-size: 7px; }
+.hero-title {
+  font-size: clamp(52px, 8vw, 96px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: .95;
+  margin-bottom: 20px;
+}
+.hero-title .line2 {
+  display: block;
+  background: linear-gradient(135deg, var(--accent) 0%, #FF6B35 50%, #FFD700 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 16px;
+  color: var(--text-2);
+  font-weight: 400;
+  max-width: 480px;
+  margin: 0 auto 48px;
+  line-height: 1.6;
+}
+
+/* STATS ROW */
+.stats {
+  display: inline-flex;
+  gap: 0;
+  border: 1px solid var(--border-md);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+}
+.stat {
+  padding: 20px 36px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+  position: relative;
+}
+.stat:last-child { border-right: none; }
+.stat-n {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--text);
+  display: block;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-n span { color: var(--accent); }
+.stat-l {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/* ── LEGEND ───────────────────────────────────────── */
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 56px;
+  padding: 16px 20px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+}
+.legend-lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  margin-right: 4px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 100px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid;
+  letter-spacing: .03em;
+  transition: transform .2s;
+  cursor: default;
+}
+.chip:hover { transform: translateY(-2px); }
+.chip.edu   { color: var(--c-edu);   border-color: rgba(59,130,246,.3);  background: rgba(59,130,246,.08); }
+.chip.proof { color: var(--c-proof); border-color: rgba(245,158,11,.3);  background: rgba(245,158,11,.08); }
+.chip.call  { color: var(--c-call);  border-color: rgba(232,0,29,.3);    background: rgba(232,0,29,.08); }
+.chip.eng   { color: var(--c-eng);   border-color: rgba(16,185,129,.3);  background: rgba(16,185,129,.08); }
+.chip.off   { color: var(--c-off);   border-color: rgba(139,92,246,.3);  background: rgba(139,92,246,.08); }
+
+/* ── WEEK SECTION ─────────────────────────────────── */
+.week {
+  margin-bottom: 64px;
+}
+.week-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.week-n {
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 400;
+  color: var(--text-3);
+  letter-spacing: .15em;
+  writing-mode: vertical-lr;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  text-transform: uppercase;
+}
+.week-info { display: flex; flex-direction: column; gap: 6px; }
+.week-title {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.week-desc {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-2);
+  letter-spacing: .05em;
+}
+
+/* ── GRID ─────────────────────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 16px;
+}
+
+/* ── CARD ─────────────────────────────────────────── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  transition: transform .25s, box-shadow .25s, border-color .25s, background .25s;
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+}
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-md);
+  background: var(--card-hover);
+  box-shadow: var(--shadow);
+}
+
+/* color accent strip */
+.card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 28px; right: 28px;
+  height: 2px;
+  border-radius: 0 0 4px 4px;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.card:hover::after { opacity: 1; }
+.card.edu::after   { background: var(--c-edu); }
+.card.proof::after { background: var(--c-proof); }
+.card.call::after  { background: var(--c-call); }
+.card.eng::after   { background: var(--c-eng); }
+.card.off::after   { background: var(--c-off); }
+
+/* left accent bar */
+.card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 20%; bottom: 20%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  opacity: .5;
+}
+.card.edu::before   { background: var(--c-edu); }
+.card.proof::before { background: var(--c-proof); }
+.card.call::before  { background: var(--c-call); }
+.card.eng::before   { background: var(--c-eng); }
+.card.off::before   { background: var(--c-off); }
+
+/* card top row */
+.c-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  gap: 12px;
+}
+.c-day-wrap { display: flex; flex-direction: column; gap: 2px; }
+.c-day {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.c-daynum {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--text);
+}
+.c-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.c-platforms {
+  display: flex;
+  gap: 4px;
+}
+.plt {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-3);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 7px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* headline */
+.c-headline {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+/* body */
+.c-body {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--text-2);
+  white-space: pre-line;
+  margin-bottom: 18px;
+}
+.c-body strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* hashtags */
+.c-tags {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--text-3);
+  line-height: 1.9;
+  margin-bottom: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+/* meta footer */
+.c-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.c-meta-item { display: flex; flex-direction: column; gap: 3px; }
+.c-mk {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-3);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.c-mv {
+  font-size: 12px;
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+/* ── FOOTER ───────────────────────────────────────── */
+.footer {
+  margin-top: 80px;
+  padding: 36px 40px;
+  border-radius: 20px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  backdrop-filter: blur(20px);
+}
+.footer-brand {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.footer-brand em { color: var(--accent); font-style: normal; }
+.footer-link {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-2);
+  text-decoration: none;
+  letter-spacing: .05em;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--border-md);
+  transition: color .2s, border-color .2s;
+}
+.footer-link:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ── RESPONSIVE ───────────────────────────────────── */
+@media (max-width: 700px) {
+  .wrapper { padding: 0 16px 60px; }
+  .hero { padding: 40px 0 56px; }
+  .stats { flex-direction: column; width: 100%; }
+  .stat { border-right: none; border-bottom: 1px solid var(--border); }
+  .stat:last-child { border-bottom: none; }
+  .grid { grid-template-columns: 1fr; }
+  .footer { flex-direction: column; text-align: center; }
+  .week-head { grid-template-columns: 1fr; }
+  .week-n { writing-mode: horizontal-tb; transform: none; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="bg-mesh">
+  <span></span><span></span><span></span>
+</div>
+
+<div class="wrapper">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-name">Star<em>Tech</em></div>
+        <div class="brand-tag">Content Strategy · Internal</div>
+      </div>
+    </div>
+    <div class="theme-toggle" onclick="toggleTheme()">
+      <span class="toggle-icon" id="toggle-icon">☀️</span>
+      <div class="toggle-track"><div class="toggle-thumb"></div></div>
+      <span class="toggle-label" id="toggle-label">Light</span>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">20-Day Social Media Calendar</div>
+    <h1 class="hero-title">
+      Content That<br>
+      <span class="line2">Actually Converts.</span>
+    </h1>
+    <p class="hero-sub">Every post is built for real Bangladeshi buyers. Direct. Honest. No filler. Marketing that works.</p>
+    <div class="stats">
+      <div class="stat"><span class="stat-n">20</span><span class="stat-l">Posts</span></div>
+      <div class="stat"><span class="stat-n">5</span><span class="stat-l">Types</span></div>
+      <div class="stat"><span class="stat-n">4</span><span class="stat-l">Weeks</span></div>
+      <div class="stat"><span class="stat-n"><span>3</span></span><span class="stat-l">Platforms</span></div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <span class="legend-lbl">Type:</span>
+    <span class="chip edu">📘 Educational</span>
+    <span class="chip proof">⭐ Social Proof</span>
+    <span class="chip call">🔥 Callout</span>
+    <span class="chip eng">💬 Engagement</span>
+    <span class="chip off">🎯 Offer</span>
+  </div>
+
+  <!-- ══════════ WEEK 1 ══════════ -->
+  <div class="week">
+    <div class="week-head">
+      <div class="week-n">Week 01</div>
+      <div class="week-info">
+        <div class="week-title">Hook Hard</div>
+        <div class="week-desc">Stop the scroll. Earn the attention.</div>
+      </div>
+    </div>
+    <div class="grid">
+
+      <!-- 01 -->
+      <div class="card call">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">01</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">IG</span><span class="plt">LI</span></div>
+            <span class="chip call">🔥 Callout</span>
+          </div>
+        </div>
+        <div class="c-headline">Your old laptop isn't slow. It's just neglected.</div>
+        <div class="c-body">Most people think they need a new device.
+They don't. They need the right one for what they actually do.
+
+Gaming. Office. Design. Study.
+Every need has the right machine — and the wrong one is just wasted money.
+
+<strong>We've helped thousands of Bangladeshis get the right tech since day one.</strong>
+Smart buying isn't about price. It's about fit.</div>
+        <div class="c-tags">#StarTech #LaptopBangladesh #TechTips #SmartBuying #ComputerShopBD</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Counterintuitive claim</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Stop scroll. Challenge assumption.</span></div>
+        </div>
+      </div>
+
+      <!-- 02 -->
+      <div class="card edu">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">02</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">LI</span></div>
+            <span class="chip edu">📘 Educational</span>
+          </div>
+        </div>
+        <div class="c-headline">The 3-minute rule before you buy any tech.</div>
+        <div class="c-body">Before you spend a single taka on a laptop or PC, ask yourself:
+
+1. What will I use it for — every single day?
+2. Will this still feel fast in 3 years?
+3. Am I paying for specs I'll never use?
+
+Most buyers skip these questions.
+Then they regret it 6 months later.
+
+<strong>Tech should work for you — not sit on your desk looking expensive.</strong>
+We help you figure out exactly what you need. Visit startech.com.bd</div>
+        <div class="c-tags">#TechAdvice #LaptopBD #PCBuying #StarTech #SmartTech</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Numbered framework</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Educate. Build authority.</span></div>
+        </div>
+      </div>
+
+      <!-- 03 -->
+      <div class="card eng">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">03</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">IG</span></div>
+            <span class="chip eng">💬 Engagement</span>
+          </div>
+        </div>
+        <div class="c-headline">Be honest: what device are you using right now?</div>
+        <div class="c-body">And does it actually do what you need it to?
+
+🟢 Beast mode — handles everything.
+🟡 Gets the job done, barely.
+🔴 Struggling every single day.
+
+Drop your answer in the comments.
+No judgment. Just curious — and we might have a suggestion for you.
+
+<strong>Bonus: tell us what you use it for and we'll tell you if you're overpaying or underpowered.</strong></div>
+        <div class="c-tags">#StarTech #TechPoll #LaptopBD #PCBangladesh #GamingPC</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Direct question + poll</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Comments + engagement + intel</span></div>
+        </div>
+      </div>
+
+      <!-- 04 -->
+      <div class="card proof">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">04</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">LI</span></div>
+            <span class="chip proof">⭐ Social Proof</span>
+          </div>
+        </div>
+        <div class="c-headline">What "Bangladesh's leading tech shop" actually means.</div>
+        <div class="c-body">It means we don't disappear after the sale.
+It means you get genuine products. Always.
+It means if something goes wrong — we're right here.
+
+We've served customers across Dhaka, Chattogram, Sylhet and beyond.
+From gaming PCs to office setups to full server infrastructure.
+
+<strong>"Ordered online, arrived next day, exactly as described. Will always come back to Star Tech."</strong>
+— Verified Customer ⭐⭐⭐⭐⭐
+
+That's the standard we hold ourselves to. Every. Single. Order.</div>
+        <div class="c-tags">#StarTech #CustomerFirst #TechShopBD #TrustedBrand #OnlineShopping</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Stat + real review</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Trust. Credibility.</span></div>
+        </div>
+      </div>
+
+      <!-- 05 -->
+      <div class="card off">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">05</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">IG</span><span class="plt">LI</span></div>
+            <span class="chip off">🎯 Offer</span>
+          </div>
+        </div>
+        <div class="c-headline">Build your dream PC. In minutes. For free.</div>
+        <div class="c-body">No guesswork. No wasted money. No incompatible parts.
+
+Our PC Builder tool at startech.com.bd lets you:
+→ Pick your budget
+→ Choose your purpose (gaming, office, design)
+→ Get a full compatible build instantly
+
+No sales pressure. No confusing specs.
+Just the right parts for what you actually need.
+
+<strong>Try the PC Builder now → startech.com.bd/tool/pc_builder</strong>
+It takes 3 minutes. Your wallet will thank you.</div>
+        <div class="c-tags">#PCBuilder #GamingPC #StarTech #BuildYourPC #TechBD</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Low-pressure feature CTA</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Traffic + lead generation</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════ WEEK 2 ══════════ -->
+  <div class="week">
+    <div class="week-head">
+      <div class="week-n">Week 02</div>
+      <div class="week-info">
+        <div class="week-title">Build Authority</div>
+        <div class="week-desc">Show you know more than anyone else in the room.</div>
+      </div>
+    </div>
+    <div class="grid">
+
+      <!-- 06 -->
+      <div class="card call">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">06</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">LI</span></div>
+            <span class="chip call">🔥 Callout</span>
+          </div>
+        </div>
+        <div class="c-headline">More RAM isn't always your problem.</div>
+        <div class="c-body">Everyone wants 32GB RAM.
+Most people don't need it.
+
+Your PC is slow for one of these 4 reasons:
+① HDD instead of SSD — biggest culprit
+② Thermal throttling — it's overheating silently
+③ Background bloatware eating your resources
+④ Outdated drivers nobody told you to update
+
+Fix these first. Then talk about upgrading.
+
+<strong>Spending money before diagnosing is just gambling.</strong>
+We diagnose before we sell. That's the difference.</div>
+        <div class="c-tags">#PCPerformance #TechTips #StarTech #SlowPC #UpgradeBD</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">The Callout pattern</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Reframe thinking. Drive DMs.</span></div>
+        </div>
+      </div>
+
+      <!-- 07 -->
+      <div class="card edu">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">07</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">IG</span><span class="plt">FB</span></div>
+            <span class="chip edu">📘 Educational</span>
+          </div>
+        </div>
+        <div class="c-headline">SSD vs HDD: the one upgrade that changes everything.</div>
+        <div class="c-body">Still running an HDD in 2025?
+
+HDD boot time: 60–90 seconds.
+SSD boot time: 8–12 seconds.
+
+That's not a small improvement.
+That's your entire morning back.
+
+File transfer. App loading. System response.
+Every single thing feels faster. Instantly.
+
+<strong>An SSD upgrade is the highest ROI tech decision you can make today.</strong>
+Under ৳3,000. Life-changing. startech.com.bd/ssd</div>
+        <div class="c-tags">#SSD #HDD #PCUpgrade #StarTech #TechBangladesh #SpeedUp</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Hard stat opener</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Educate. Drive SSD sales.</span></div>
+        </div>
+      </div>
+
+      <!-- 08 -->
+      <div class="card call">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">08</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">LI</span></div>
+            <span class="chip call">🔥 Callout</span>
+          </div>
+        </div>
+        <div class="c-headline">Tired of buying tech that breaks in 6 months?</div>
+        <div class="c-body">You shouldn't have to wonder if your product is genuine.
+You shouldn't buy a "brand new" laptop that's actually refurbished.
+You shouldn't get warranty that nobody honours.
+
+At Star Tech:
+Every product is 100% genuine.
+Every warranty is real and supported.
+Every purchase is tracked — so you're never alone if something goes wrong.
+
+<strong>Revolutionary? No. Just the standard every tech shop should meet.</strong>
+Most don't. We do.</div>
+        <div class="c-tags">#GenuineProducts #StarTech #WarrantyBD #TrustedTech #LaptopShopBD</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Pain agitation</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Trust. DMs. Differentiation.</span></div>
+        </div>
+      </div>
+
+      <!-- 09 -->
+      <div class="card edu">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">09</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">IG</span><span class="plt">LI</span></div>
+            <span class="chip edu">📘 Educational</span>
+          </div>
+        </div>
+        <div class="c-headline">What a good gaming setup actually costs in Bangladesh.</div>
+        <div class="c-body">Let's talk real numbers. No fluff.
+
+Entry level (1080p, 60fps): ৳35,000–55,000
+Mid-range (1080p/1440p, 144fps): ৳70,000–1,10,000
+High-end (1440p+, 165fps+): ৳1,40,000+
+
+You don't need to start at the top.
+You need to start at the right place for your budget.
+
+<strong>The worst gaming PC is the one you can't afford to upgrade later.</strong>
+Plan smart. Buy once. startech.com.bd/desktops/gaming-pc</div>
+        <div class="c-tags">#GamingPC #GamingBD #PCGaming #StarTech #GamingSetup #BudgetGaming</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Real numbers + tier breakdown</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Education. Gaming PC leads.</span></div>
+        </div>
+      </div>
+
+      <!-- 10 -->
+      <div class="card eng">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">10</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">IG</span></div>
+            <span class="chip eng">💬 Engagement</span>
+          </div>
+        </div>
+        <div class="c-headline">What's the one tech purchase you regret most?</div>
+        <div class="c-body">Seriously. Tell us.
+
+Was it the laptop that overheated after 3 months?
+The monitor that wasn't actually 144hz?
+The headphone that sounded great on YouTube but terrible in real life?
+
+Drop it in the comments.
+We read every single one — and if we can help, we will. No pitch.
+
+<strong>Because knowing what went wrong for others is how we help you get it right.</strong></div>
+        <div class="c-tags">#TechRegrets #BuyerBeware #StarTech #TechCommunityBD #HonestReview</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Open question + empathy</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Comments. DMs. Brand warmth.</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════ WEEK 3 ══════════ -->
+  <div class="week">
+    <div class="week-head">
+      <div class="week-n">Week 03</div>
+      <div class="week-info">
+        <div class="week-title">Prove It</div>
+        <div class="week-desc">Show results. Not promises.</div>
+      </div>
+    </div>
+    <div class="grid">
+
+      <!-- 11 -->
+      <div class="card proof">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">11</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">LI</span></div>
+            <span class="chip proof">⭐ Social Proof</span>
+          </div>
+        </div>
+        <div class="c-headline">200,000+ customers. Still counting.</div>
+        <div class="c-body">We didn't get here by overpromising.
+We got here by delivering.
+
+From a student's first laptop to a company's full IT infrastructure.
+From a gamer's dream build to a family's home computer.
+
+<strong>Every single one of those customers trusted us with their money and their time.</strong>
+We take that seriously.
+
+This isn't luck. This is what happens when you put the customer first.
+Every time. No exceptions. startech.com.bd</div>
+        <div class="c-tags">#StarTech #200K #CustomerFirst #BangladeshTech #TrustedShop</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Heritage + milestone</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Brand trust. Credibility.</span></div>
+        </div>
+      </div>
+
+      <!-- 12 -->
+      <div class="card edu">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">12</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">IG</span><span class="plt">FB</span></div>
+            <span class="chip edu">📘 Educational</span>
+          </div>
+        </div>
+        <div class="c-headline">Your competitor's office setup is beating yours.</div>
+        <div class="c-body">Same skills. Same hours. Different equipment.
+
+A proper monitor reduces eye strain and boosts focus.
+A mechanical keyboard makes long work sessions bearable.
+An ergonomic mouse saves you from wrist pain in 2 years.
+
+This isn't luxury. It's infrastructure.
+Your work environment directly affects your output.
+
+<strong>A ৳15,000 office upgrade can unlock ৳1,50,000 worth of productivity.</strong>
+We have everything you need in one place. startech.com.bd</div>
+        <div class="c-tags">#HomeOffice #WorkFromHome #OfficeTech #StarTech #ProductivityBD</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Comparison + ROI reframe</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Office accessories leads.</span></div>
+        </div>
+      </div>
+
+      <!-- 13 -->
+      <div class="card call">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">13</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">IG</span><span class="plt">LI</span></div>
+            <span class="chip call">🔥 Callout</span>
+          </div>
+        </div>
+        <div class="c-headline">Online tech shops aren't all the same. Not even close.</div>
+        <div class="c-body">Some sell you a "brand new" product that's been returned twice.
+Some list a warranty they can't actually honour.
+Some give you a price — then add charges at checkout.
+
+We don't do any of that.
+
+What you see on startech.com.bd is what you get.
+The price is real. The product is genuine. The warranty is backed.
+
+<strong>And if anything goes wrong? We're here. Same day. No runaround.</strong>
+That's not a tagline. That's just how we operate.</div>
+        <div class="c-tags">#StarTech #GenuineTech #OnlineShopBD #TransparentPricing #NoScam</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Industry BS callout</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Trust. Differentiation.</span></div>
+        </div>
+      </div>
+
+      <!-- 14 -->
+      <div class="card eng">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">14</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">IG</span></div>
+            <span class="chip eng">💬 Engagement</span>
+          </div>
+        </div>
+        <div class="c-headline">Quick poll: what's stopping you from upgrading your tech?</div>
+        <div class="c-body">Be honest. We want to know.
+
+A) Budget — can't justify the spend right now
+B) Confusion — too many options, don't know what to pick
+C) Trust — scared of getting a fake or broken product
+D) I actually just upgraded — and I'm happy
+
+Vote in the comments. We reply to every single one.
+And if it's A, B, or C — we might have a solution for you right now.
+
+<strong>No sales pitch. Just a straight conversation.</strong></div>
+        <div class="c-tags">#TechPoll #StarTech #UpgradeBD #LaptopHelp #TechCommunity</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Poll / vote</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Max engagement + DMs</span></div>
+        </div>
+      </div>
+
+      <!-- 15 -->
+      <div class="card off">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">15</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">IG</span><span class="plt">LI</span></div>
+            <span class="chip off">🎯 Offer</span>
+          </div>
+        </div>
+        <div class="c-headline">No hidden charges. No surprise at checkout.</div>
+        <div class="c-body">The price you see is the price you pay.
+
+No mysterious "handling fees."
+No "delivery charge not mentioned in the listing."
+No bait-and-switch on specs or model.
+
+Just clear pricing. Genuine products. Real warranty.
+And a team that's reachable if you need them.
+
+<strong>When you're ready — startech.com.bd</strong>
+Browse at your own pace. Shop when it makes sense for you.</div>
+        <div class="c-tags">#TransparentPricing #StarTech #HonestShop #NoBait #ShopSmart</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Differentiation + soft CTA</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Direct sales. Trust conversion.</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════ WEEK 4 ══════════ -->
+  <div class="week">
+    <div class="week-head">
+      <div class="week-n">Week 04</div>
+      <div class="week-info">
+        <div class="week-title">Close Strong</div>
+        <div class="week-desc">Make the decision easy. Be the obvious choice.</div>
+      </div>
+    </div>
+    <div class="grid">
+
+      <!-- 16 -->
+      <div class="card edu">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">16</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">LI</span></div>
+            <span class="chip edu">📘 Educational</span>
+          </div>
+        </div>
+        <div class="c-headline">5 things to check before buying any laptop in Bangladesh.</div>
+        <div class="c-body">① Check the processor generation — older gen = slower everything
+② RAM is less important than most people think — storage speed matters more
+③ Display matters for what you actually do — IPS vs TN vs OLED
+④ Battery life claims are always optimistic — halve them in your head
+⑤ Warranty support — who actually backs it if it breaks?
+
+<strong>Most people check spec sheets. Smart buyers check the full picture.</strong>
+If you're unsure about any of these, message us before you buy.
+That's what we're here for. startech.com.bd</div>
+        <div class="c-tags">#LaptopGuide #BuyingTips #StarTech #LaptopBD #TechAdvice</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Numbered checklist</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Laptop leads + DMs</span></div>
+        </div>
+      </div>
+
+      <!-- 17 -->
+      <div class="card proof">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">17</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">IG</span><span class="plt">FB</span></div>
+            <span class="chip proof">⭐ Social Proof</span>
+          </div>
+        </div>
+        <div class="c-headline">Dhaka to Chattogram. Students to CEOs. We deliver.</div>
+        <div class="c-body">We've delivered tech to every corner of Bangladesh.
+
+The student who needed a laptop for university admission week.
+The startup that needed 20 workstations in 5 days.
+The gamer who wanted the exact GPU that was "out of stock everywhere."
+
+We got it done.
+
+<strong>Not because we're magic. Because we've been doing this long enough to know how.</strong>
+Nationwide delivery. Genuine products. Real support.
+startech.com.bd</div>
+        <div class="c-tags">#StarTech #NationwideDelivery #TechBD #CustomerStory #TrustedBrand</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">Stories + geography</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Brand reach + trust</span></div>
+        </div>
+      </div>
+
+      <!-- 18 -->
+      <div class="card call">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">18</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">LI</span></div>
+            <span class="chip call">🔥 Callout</span>
+          </div>
+        </div>
+        <div class="c-headline">Is your current tech holding your work back?</div>
+        <div class="c-body">You're putting in the hours.
+Your device isn't keeping up.
+
+Lag on video calls. Crashes mid-project.
+Files that take forever to open.
+A battery that dies before lunch.
+
+This isn't a minor inconvenience.
+This is your productivity bleeding out every single day.
+
+<strong>Before you accept this as normal — check what an upgrade actually costs.</strong>
+You might be surprised how affordable "better" actually is.
+startech.com.bd</div>
+        <div class="c-tags">#ProductivityKiller #UpgradeNow #StarTech #SlowLaptop #WorkSmarter</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">The Question pattern</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Upgrade leads + website traffic</span></div>
+        </div>
+      </div>
+
+      <!-- 19 -->
+      <div class="card edu">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">19</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">IG</span><span class="plt">LI</span></div>
+            <span class="chip edu">📘 Educational</span>
+          </div>
+        </div>
+        <div class="c-headline">The tech shop that actually has everything in one place.</div>
+        <div class="c-body">Laptop. Desktop. Monitor. Mouse. Keyboard.
+UPS. Printer. Camera. Networking. Server.
+Software. Security. Accessories. Gaming gear.
+
+Most people visit 4 different shops to set up one workspace.
+We've fixed that.
+
+One website. One order. One delivery.
+And if you need help choosing? One team that actually picks up.
+
+<strong>Your complete tech stack — without the runaround.</strong>
+startech.com.bd</div>
+        <div class="c-tags">#StarTech #OneStopShop #TechBD #FullSetup #ComputerShop</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">One-stop positioning</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Full basket leads</span></div>
+        </div>
+      </div>
+
+      <!-- 20 -->
+      <div class="card off">
+        <div class="c-top">
+          <div class="c-day-wrap"><div class="c-day">Day</div><div class="c-daynum">20</div></div>
+          <div class="c-right">
+            <div class="c-platforms"><span class="plt">FB</span><span class="plt">IG</span><span class="plt">LI</span></div>
+            <span class="chip off">🎯 Offer</span>
+          </div>
+        </div>
+        <div class="c-headline">Finally. A tech shop that doesn't make you regret clicking.</div>
+        <div class="c-body">No fake specs. No inflated "original prices."
+No delivery that takes 3 weeks with no update.
+No warranty that disappears when you need it.
+No customer service that stops responding after the sale.
+
+Just genuine products. Honest prices. Real people.
+A team that's been trusted by hundreds of thousands of Bangladeshis.
+
+<strong>If you've been burned before — we get it. That's exactly why Star Tech exists.</strong>
+Browse now: startech.com.bd</div>
+        <div class="c-tags">#StarTech #HonestTech #TrustedShopBD #FinallyATechShop #ShopRight</div>
+        <div class="c-meta">
+          <div class="c-meta-item"><span class="c-mk">Hook Type</span><span class="c-mv">The Declaration</span></div>
+          <div class="c-meta-item"><span class="c-mk">Goal</span><span class="c-mv">Brand statement + final conversion</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-brand">Star<em>Tech</em> &mdash; 20-Day Calendar</div>
+    <a href="https://www.startech.com.bd" class="footer-link" target="_blank">startech.com.bd →</a>
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    const isLight = html.getAttribute('data-theme') === 'light';
+    html.setAttribute('data-theme', isLight ? 'dark' : 'light');
+    document.getElementById('toggle-icon').textContent  = isLight ? '🌙' : '☀️';
+    document.getElementById('toggle-label').textContent = isLight ? 'Dark' : 'Light';
+    // no change needed — logic already correct
+  }
+</script>
+</body>
+</html>
